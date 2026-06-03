@@ -1,0 +1,7 @@
+backend/node_modules/
+backend/dist/
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal
+backend/.env
+
