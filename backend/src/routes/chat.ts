@@ -6,9 +6,19 @@ import { generateReply } from "../services/llm";
 import { ChatRequest, ChatResponse } from "../types";
 
 const router = Router();
+const MAX_SESSION_ID_LENGTH = 100;
 
 function normalizeSessionId(sessionId: unknown): string {
-  return typeof sessionId === "string" && sessionId.trim().length > 0 ? sessionId.trim() : randomUUID();
+  if (typeof sessionId !== "string") {
+    return randomUUID();
+  }
+
+  const normalized = sessionId.trim();
+  if (!normalized || normalized.length > MAX_SESSION_ID_LENGTH) {
+    return randomUUID();
+  }
+
+  return normalized;
 }
 
 router.post("/message", validateChatMessage, async (req, res) => {
@@ -53,4 +63,3 @@ router.get("/history/:sessionId", (req, res) => {
 });
 
 export default router;
-

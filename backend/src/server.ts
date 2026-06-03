@@ -20,15 +20,21 @@ if (llmProvider === "gemini" && !process.env.GEMINI_API_KEY && !process.env.GOOG
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const frontendDir = path.resolve(__dirname, "../../frontend");
+const allowedOrigins = new Set(
+  (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) || allowedOrigins.has(origin)) {
         callback(null, true);
         return;
       }
-      callback(null, true);
+      callback(null, false);
     }
   })
 );

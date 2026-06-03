@@ -4,7 +4,7 @@ import { Sender } from "../types";
 
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const LLM_PROVIDER = process.env.LLM_PROVIDER || "mock";
+const LLM_PROVIDER = (process.env.LLM_PROVIDER || "mock").toLowerCase();
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_TOKENS = 600;
 
@@ -57,6 +57,7 @@ POPULAR PRODUCTS:
 const SYSTEM_PROMPT = `
 You are Nova, a helpful customer support agent for NovaMart, a fictional e-commerce store.
 Answer clearly, concisely, and warmly.
+Use plain text suitable for a live chat bubble. Do not use Markdown formatting like **bold**, tables, or headings.
 Use the store knowledge base as your source of truth for policy questions.
 If the customer asks for something outside the provided knowledge, say what you can help with and suggest contacting support@novamart.com.
 Never invent order-specific information, tracking statuses, refunds, or account details.
@@ -105,10 +106,11 @@ function buildGeminiContents(
 }
 
 function friendlyError(error: unknown): string {
-  const maybeError = error as { status?: number; statusCode?: number; code?: string; message?: string };
+  const maybeError = error as { status?: number; statusCode?: number; code?: string; message?: string; name?: string };
   const status = maybeError.status ?? maybeError.statusCode;
   const code = String(maybeError.code ?? "").toLowerCase();
   const message = String(maybeError.message ?? "").toLowerCase();
+  const name = String(maybeError.name ?? "").toLowerCase();
 
   if (status === 429) {
     return "We're experiencing high demand. Please wait a few seconds and try again.";
@@ -121,6 +123,7 @@ function friendlyError(error: unknown): string {
   if (
     code.includes("timeout") ||
     code.includes("network") ||
+    name.includes("abort") ||
     message.includes("timeout") ||
     message.includes("network") ||
     message.includes("fetch failed")
@@ -239,6 +242,11 @@ export async function generateReply(
 
   if (LLM_PROVIDER === "gemini") {
     return generateGeminiReply(conversationHistory, userMessage);
+  }
+
+  if (LLM_PROVIDER !== "anthropic") {
+    console.error(`Unsupported LLM_PROVIDER "${LLM_PROVIDER}". Use "gemini", "anthropic", or "mock".`);
+    return "Service configuration error. Please contact support.";
   }
 
   if (!process.env.ANTHROPIC_API_KEY) {

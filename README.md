@@ -249,6 +249,16 @@ GEMINI_MODEL=gemini-2.5-flash
 PORT=3001
 ```
 
+### Optional CORS Configuration
+
+The backend serves the frontend from the same origin, so CORS is normally not needed for production. For local development, localhost is allowed automatically.
+
+If you host the frontend separately, add allowed browser origins as a comma-separated list:
+
+```env
+ALLOWED_ORIGINS=https://your-frontend.example.com,https://another-preview.example.com
+```
+
 ### Optional Mock Mode
 
 Use this for zero-cost local testing:
@@ -449,6 +459,7 @@ Expected validation response:
 - **SQLite instead of Postgres:** SQLite keeps the take-home easy to run locally while still giving a real SQL persistence layer.
 - **Single backend-served frontend:** Reviewers can open one URL, `http://localhost:3001/`, instead of running separate frontend and backend servers.
 - **LLM service abstraction:** Provider logic lives in `services/llm.ts`, so Gemini, Anthropic, or mock mode can be swapped without changing the route layer.
+- **Deployment-friendly API URL:** The browser uses `window.location.origin` when served over HTTP, so the same frontend works locally and on a hosted backend.
 - **Prompt-based knowledge base:** The FAQ is hardcoded in the system prompt for speed and reliability in a small assignment.
 - **Graceful fallback behavior:** Even if an LLM provider fails, the backend returns a clean response instead of crashing.
 - **No framework frontend:** A self-contained HTML file avoids build complexity and keeps the demo portable.
@@ -537,4 +548,3 @@ Restart the backend after changing `.env`.
 - `GET /chat/history/:sessionId` returns persisted history.
 - `.env` is not committed.
 - README explains local setup, DB setup, env vars, architecture, LLM notes, and trade-offs.
-

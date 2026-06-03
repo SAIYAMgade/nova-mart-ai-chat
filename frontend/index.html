@@ -631,7 +631,7 @@
             </button>
           </div>
           <div class="composer-footer">
-            <span>Powered by Claude AI</span>
+            <span>Powered by Gemini AI</span>
             <span class="counter" id="counter">0 / 2000</span>
           </div>
         </form>
@@ -640,7 +640,7 @@
   </main>
 
   <script>
-    const API_BASE_URL = "http://localhost:3001";
+    const API_BASE_URL = window.location.protocol === "file:" ? "http://localhost:3001" : window.location.origin;
     const SESSION_KEY = "novamart_session_id";
     const MAX_MESSAGE_LENGTH = 2000;
 
@@ -918,4 +918,3 @@
   </script>
 </body>
 </html>
-
