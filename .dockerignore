@@ -1,0 +1,10 @@
+backend/node_modules
+backend/dist
+backend/data
+backend/.env
+.git
+.gitignore
+README.md
+DEPLOY_RENDER.md
+*.md
+.cursor
