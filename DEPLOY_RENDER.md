@@ -51,6 +51,8 @@ In **Environment** → **Add Environment Variable**:
 
 Do **not** set `PORT` — Render injects it automatically.
 
+**Node version:** If the build fails compiling `better-sqlite3` on Node 24, add `NODE_VERSION` = `20.18.1` (or push `backend/.node-version`). The repo pins Node 20 and uses a current `better-sqlite3` release.
+
 ### 5. Health check (optional but recommended)
 
 Under **Advanced**:
@@ -98,29 +100,11 @@ Only commits made with **your** `user.name` / `user.email` (linked to your GitHu
 
 Render → your service → **Settings** → **Custom Domains**. If the frontend and API stay on one service, no extra CORS setup is needed.
 
-## Docker deploy on Render
-
-If your service shows **Runtime: Docker** and the build fails with:
-
-`open Dockerfile: no such file or directory`
-
-push the repo’s root **`Dockerfile`** (included in this project), then:
-
-| Setting | Value |
-| --- | --- |
-| **Dockerfile Path** | `./Dockerfile` (repo root) |
-| **Root Directory** | *(leave empty — use repo root)* |
-
-Add the same environment variables as in the table above (`LLM_PROVIDER`, `GEMINI_API_KEY`, etc.).
-
-**Alternative:** switch the service to **Node** (not Docker), set **Root Directory** to `backend`, and use the build/start commands from Option A — no Dockerfile required.
-
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| `no such file or directory` for Dockerfile | Push `Dockerfile` to GitHub or switch runtime to Node |
-| Build fails on `better-sqlite3` | Root Directory must be `backend` for Node; for Docker use root `Dockerfile` |
+| Build fails on `better-sqlite3` / Node 24 | Set **Root Directory** to `backend`; add env `NODE_VERSION` = `20.18.1` or push `backend/.node-version` |
 | Site loads but chat errors | `LLM_PROVIDER` and API keys; check **Logs** tab |
 | 502 / not listening | Start command must be `npm start`; logs should show “NovaMart API running on port …” |
 | Cold start slow (free) | First request after sleep can take 30–60s; normal on free tier |

@@ -27,10 +27,28 @@ const allowedOrigins = new Set(
     .filter(Boolean)
 );
 
+function isAllowedCorsOrigin(origin: string): boolean {
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return true;
+  }
+  if (allowedOrigins.has(origin)) {
+    return true;
+  }
+  try {
+    const hostname = new URL(origin).hostname;
+    if (hostname.endsWith(".onrender.com")) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) || allowedOrigins.has(origin)) {
+      if (!origin || isAllowedCorsOrigin(origin)) {
         callback(null, true);
         return;
       }
@@ -67,6 +85,6 @@ app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Re
   res.status(500).json({ error: "Internal server error" });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`NovaMart API running on port ${PORT} with ${llmProvider} replies`);
 });

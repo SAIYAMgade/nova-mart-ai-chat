@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { Conversation, Message, Sender } from "../types";
 
-const dataDir = path.resolve(__dirname, "../../data");
+const dataDir = path.resolve(process.env.DATA_DIR || path.join(__dirname, "../../data"));
 fs.mkdirSync(dataDir, { recursive: true });
 
 const dbPath = path.join(dataDir, "novamart.sqlite");
